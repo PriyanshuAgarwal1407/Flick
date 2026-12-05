@@ -31,8 +31,24 @@ jobs:
     timeout-minutes: 120
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      # GitHub created this repo with object-format=sha256; actions/checkout's
+      # default `git init` is still sha1 and cannot fetch these commits.
+      - name: Checkout (SHA-256)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://x-access-token:${env:GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git config --local gc.auto 0
+          $sha = "${{ github.sha }}"
+          git fetch --prune --no-recurse-submodules --depth=1 origin $sha
+          git checkout --force -B main FETCH_HEAD
+          # Tags are needed for Resolve version / softprops.
+          git fetch --tags --force origin "refs/tags/v*:refs/tags/v*"
+          git rev-parse --show-object-format
+          git log -1 --oneline
+          git tag -l "v*"
 
       - name: Resolve version
         id: ver
