@@ -1,0 +1,16 @@
+[package]
+name = "flick-tags"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+description = "Basic audio tags and album grouping (read-only)"
+license.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+anyhow.workspace = true
+lofty.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

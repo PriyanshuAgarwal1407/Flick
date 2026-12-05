@@ -1,0 +1,127 @@
+# Build Windows installer and publish a GitHub Release when a version tag is pushed.
+# Example:
+#   git tag v1.0.0
+#   git push origin v1.0.0
+#
+# Also runnable manually from Actions → Release → Run workflow.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (e.g. v1.0.0). Leave empty to use the latest v* tag on this ref."
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $tag = "${{ github.event.inputs.tag }}".Trim()
+          if (-not $tag -and "${{ github.ref_type }}" -eq "tag") {
+            $tag = "${{ github.ref_name }}"
+          }
+          if (-not $tag) {
+            $tag = git describe --tags --abbrev=0 2>$null
+          }
+          if (-not $tag) {
+            throw "No version tag. Push a tag like v1.0.0 or pass workflow_dispatch.tag."
+          }
+          if ($tag -notmatch '^v\d+\.\d+\.\d+$') {
+            throw "Tag must look like v1.0.0 (got: $tag)"
+          }
+          $version = $tag.Substring(1)
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Releasing $tag ($version)"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: "1.99.0"
+
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "."
+          shared-key: "release-windows"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe not found after Inno Setup install" }
+          Write-Host "ISCC=$iscc"
+          "ISCC=$iscc" >> $env:GITHUB_ENV
+
+      - name: Fetch libmpv
+        shell: pwsh
+        run: node scripts/fetch-libmpv.mjs
+
+      - name: Package Windows build + Setup.exe
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File scripts/package-windows.ps1 -SkipFetch
+
+      - name: Zip portable folder
+        shell: pwsh
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          $src = "dist\flick-win-x64"
+          $zip = "dist\Flick-$version-win-x64.zip"
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path "$src\*" -DestinationPath $zip -CompressionLevel Optimal
+          Get-Item $zip | Format-List FullName, Length
+
+      - name: Upload artifacts to workflow
+        uses: actions/upload-artifact@v4
+        with:
+          name: flick-windows-x64
+          path: |
+            dist/Flick-Setup-${{ steps.ver.outputs.version }}-x64.exe
+            dist/Flick-${{ steps.ver.outputs.version }}-win-x64.zip
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: Flick ${{ steps.ver.outputs.tag }}
+          generate_release_notes: true
+          draft: false
+          prerelease: false
+          files: |
+            dist/Flick-Setup-${{ steps.ver.outputs.version }}-x64.exe
+            dist/Flick-${{ steps.ver.outputs.version }}-win-x64.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

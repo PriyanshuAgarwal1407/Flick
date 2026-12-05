@@ -1,0 +1,7 @@
+/target/
+/desktop.ini
+/dist/
+*.log
+/vendor/libmpv/
+/vendor/tmp/
+/vendor/tmp-ico/

@@ -1,0 +1,19 @@
+# Repo-local Cargo helpers. Machine-wide speed (rust-lld, sccache) lives in
+# %USERPROFILE%\.cargo\config.toml so CI and other OSes are not forced into them.
+
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
+
+[alias]
+# Fast crate-level iteration without a full desktop link.
+check-core = "check -p flick-core --all-targets"
+check-fetch = "check -p flick-fetch --all-targets"
+check-tags = "check -p flick-tags --all-targets"
+check-torrent = "check -p flick-torrent --all-targets"
+check-desktop = "check -p flick --all-targets"
+test-core = "test -p flick-core"
+test-fetch = "test -p flick-fetch"
+test-tags = "test -p flick-tags"
+test-torrent = "test -p flick-torrent"
+# Packaging profile: thinner binary, slower link than default --release.
+rel-small = "build -p flick --profile release-small"

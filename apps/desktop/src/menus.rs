@@ -1,0 +1,311 @@
+//! The macOS menu bar, as in IINA: File, Playback, Video, Audio,
+//! Subtitles, and Help menus with the player's commands. Each item is an
+//! app-level action that runs a [`Command`] on the main window's view, so
+//! it works whatever has keyboard focus. Shortcuts stay with Flick's own
+//! rebindable keys rather than menu key equivalents.
+
+use crate::i18n::tr;
+use gpui::{AnyWindowHandle, App, BorrowAppContext, Global, Menu, MenuItem, WeakEntity, actions};
+
+use crate::ui::Flick;
+
+macro_rules! commands {
+    ($($name:ident),* $(,)?) => {
+        actions!(flick, [Quit, $($name),*]);
+
+        /// A menu bar command for the main window's view.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+        pub enum Command {
+            $($name),*
+        }
+
+        fn register(cx: &mut App) {
+            $(cx.on_action(|_: &$name, cx| run(cx, Command::$name));)*
+        }
+    };
+}
+
+commands!(
+    OpenVideo,
+    OpenUrl,
+    AddVideos,
+    AddFolder,
+    PasteLink,
+    Settings,
+    PlayPause,
+    SeekBack,
+    SeekForward,
+    Slower,
+    Faster,
+    NormalSpeed,
+    PreviousChapter,
+    NextChapter,
+    PreviousVideo,
+    NextVideo,
+    Repeat,
+    AbLoop,
+    GoToTime,
+    ShowQueue,
+    Fullscreen,
+    PictureInPicture,
+    FloatOnTop,
+    HalfSize,
+    ActualSize,
+    DoubleSize,
+    FitToScreen,
+    VideoAdjustments,
+    Screenshot,
+    CopyFrame,
+    MediaInfo,
+    PreviousFrame,
+    NextFrame,
+    Mute,
+    VolumeUp,
+    VolumeDown,
+    AudioEarlier,
+    AudioLater,
+    LoadAudio,
+    Equalizer,
+    AudioTracks,
+    LoadSubtitles,
+    SubtitlesEarlier,
+    SubtitlesLater,
+    SubtitleTracks,
+    KeyboardShortcuts,
+    Record,
+    SleepTimer,
+    Bookmarks,
+    AddBookmark,
+    OpenCapture,
+    OpenRecent0,
+    OpenRecent1,
+    OpenRecent2,
+    OpenRecent3,
+    OpenRecent4,
+    OpenRecent5,
+    OpenRecent6,
+    OpenRecent7,
+    OpenRecent8,
+    OpenRecent9,
+);
+
+/// The view and window menu commands go to.
+struct Target {
+    root: WeakEntity<Flick>,
+    window: AnyWindowHandle,
+}
+
+impl Global for Target {}
+
+#[derive(Default)]
+struct MenuLists {
+    recent: Vec<String>,
+}
+
+impl Global for MenuLists {}
+
+/// Registers the commands and, on macOS, shows the menu bar.
+pub fn init(cx: &mut App) {
+    register(cx);
+    if cfg!(target_os = "macos") {
+        let lists = MenuLists::default();
+        cx.set_menus(menus(&lists));
+        cx.set_global(lists);
+    }
+}
+
+/// Lists `titles`, the most recent videos first, under File › Open Recent.
+pub fn set_recent(cx: &mut App, titles: &[String]) {
+    if cfg!(target_os = "macos") {
+        cx.update_global::<MenuLists, _>(|lists, cx| {
+            lists.recent = titles.to_vec();
+            cx.set_menus(menus(lists));
+        });
+    }
+}
+
+/// The Open Recent command for row `index`.
+pub fn recent_command(index: usize) -> Option<Command> {
+    use Command::*;
+    [
+        OpenRecent0,
+        OpenRecent1,
+        OpenRecent2,
+        OpenRecent3,
+        OpenRecent4,
+        OpenRecent5,
+        OpenRecent6,
+        OpenRecent7,
+        OpenRecent8,
+        OpenRecent9,
+    ]
+    .get(index)
+    .copied()
+}
+
+/// The row an Open Recent command opens.
+pub fn recent_index(command: Command) -> Option<usize> {
+    (0..10).find(|index| recent_command(*index) == Some(command))
+}
+
+fn recent_items(titles: &[String]) -> Vec<MenuItem> {
+    if titles.is_empty() {
+        return vec![MenuItem::action(tr("No Recent Videos"), OpenVideo)];
+    }
+    titles
+        .iter()
+        .take(10)
+        .enumerate()
+        .map(|(index, title)| match index {
+            0 => MenuItem::action(title.clone(), OpenRecent0),
+            1 => MenuItem::action(title.clone(), OpenRecent1),
+            2 => MenuItem::action(title.clone(), OpenRecent2),
+            3 => MenuItem::action(title.clone(), OpenRecent3),
+            4 => MenuItem::action(title.clone(), OpenRecent4),
+            5 => MenuItem::action(title.clone(), OpenRecent5),
+            6 => MenuItem::action(title.clone(), OpenRecent6),
+            7 => MenuItem::action(title.clone(), OpenRecent7),
+            8 => MenuItem::action(title.clone(), OpenRecent8),
+            _ => MenuItem::action(title.clone(), OpenRecent9),
+        })
+        .collect()
+}
+
+pub fn set_target(root: WeakEntity<Flick>, window: AnyWindowHandle, cx: &mut App) {
+    cx.set_global(Target { root, window });
+}
+
+fn run(cx: &mut App, command: Command) {
+    with_target(cx, |flick, window, cx| {
+        flick.menu_command(command, window, cx)
+    });
+}
+
+fn with_target(
+    cx: &mut App,
+    run: impl FnOnce(&mut Flick, &mut gpui::Window, &mut gpui::Context<Flick>),
+) {
+    let Some(target) = cx.try_global::<Target>() else {
+        return;
+    };
+    let (root, window) = (target.root.clone(), target.window);
+    let _ = window.update(cx, |_, window, cx| {
+        if let Some(root) = root.upgrade() {
+            root.update(cx, |flick, cx| run(flick, window, cx));
+        }
+    });
+}
+
+fn menus(lists: &MenuLists) -> Vec<Menu> {
+    vec![
+        Menu {
+            name: "Flick".into(),
+            items: vec![
+                MenuItem::action(tr("Settings…"), Settings),
+                MenuItem::separator(),
+                MenuItem::action(tr("Quit Flick"), Quit),
+            ],
+        },
+        Menu {
+            name: tr("File").into(),
+            items: vec![
+                MenuItem::action(tr("Open File…"), OpenVideo),
+                MenuItem::action(tr("Open URL…"), OpenUrl),
+                MenuItem::action(tr("Open Capture Device…"), OpenCapture),
+                MenuItem::submenu(Menu {
+                    name: tr("Open Recent").into(),
+                    items: recent_items(&lists.recent),
+                }),
+                MenuItem::separator(),
+                MenuItem::action(tr("Add Videos to Library…"), AddVideos),
+                MenuItem::action(tr("Add Folder to Library…"), AddFolder),
+                MenuItem::action(tr("Paste Link to Download"), PasteLink),
+            ],
+        },
+        Menu {
+            name: tr("Playback").into(),
+            items: [
+                MenuItem::action(tr("Play or Pause"), PlayPause),
+                MenuItem::action(tr("Seek Back"), SeekBack),
+                MenuItem::action(tr("Seek Forward"), SeekForward),
+                MenuItem::action(tr("Go to Time…"), GoToTime),
+                MenuItem::separator(),
+                MenuItem::action("Slower", Slower),
+                MenuItem::action("Faster", Faster),
+                MenuItem::action(tr("Normal Speed"), NormalSpeed),
+                MenuItem::separator(),
+                MenuItem::action(tr("Previous Chapter"), PreviousChapter),
+                MenuItem::action(tr("Next Chapter"), NextChapter),
+                MenuItem::action(tr("Previous Video"), PreviousVideo),
+                MenuItem::action(tr("Next Video"), NextVideo),
+                MenuItem::action(tr("Queue and Chapters"), ShowQueue),
+                MenuItem::separator(),
+            ]
+            .into_iter()
+            .chain([
+                MenuItem::separator(),
+                MenuItem::action(tr("Repeat This Video"), Repeat),
+                MenuItem::action(tr("A–B Loop"), AbLoop),
+                MenuItem::separator(),
+                MenuItem::action("Record", Record),
+                MenuItem::action(tr("Add Bookmark"), AddBookmark),
+                MenuItem::action(tr("Bookmarks…"), Bookmarks),
+                MenuItem::action(tr("Sleep Timer…"), SleepTimer),
+            ])
+            .collect(),
+        },
+        Menu {
+            name: tr("Video").into(),
+            items: vec![
+                MenuItem::action(tr("Enter or Exit Fullscreen"), Fullscreen),
+                MenuItem::action(tr("Picture in Picture"), PictureInPicture),
+                MenuItem::action(tr("Float on Top"), FloatOnTop),
+                MenuItem::separator(),
+                MenuItem::action(tr("Half Size"), HalfSize),
+                MenuItem::action(tr("Actual Size"), ActualSize),
+                MenuItem::action(tr("Double Size"), DoubleSize),
+                MenuItem::action(tr("Fit to Screen"), FitToScreen),
+                MenuItem::separator(),
+                MenuItem::action(tr("Video Adjustments"), VideoAdjustments),
+                MenuItem::action(tr("Previous Frame"), PreviousFrame),
+                MenuItem::action(tr("Next Frame"), NextFrame),
+                MenuItem::separator(),
+                MenuItem::action(tr("Save Screenshot"), Screenshot),
+                MenuItem::action(tr("Copy Frame"), CopyFrame),
+                MenuItem::action(tr("Media Information"), MediaInfo),
+            ],
+        },
+        Menu {
+            name: tr("Audio").into(),
+            items: vec![
+                MenuItem::action("Mute", Mute),
+                MenuItem::action(tr("Volume Up"), VolumeUp),
+                MenuItem::action(tr("Volume Down"), VolumeDown),
+                MenuItem::separator(),
+                MenuItem::action(tr("Audio Earlier"), AudioEarlier),
+                MenuItem::action(tr("Audio Later"), AudioLater),
+                MenuItem::separator(),
+                MenuItem::action(tr("Audio Tracks…"), AudioTracks),
+                MenuItem::action(tr("Load Audio File…"), LoadAudio),
+                MenuItem::action(tr("Equalizer…"), Equalizer),
+            ],
+        },
+        Menu {
+            name: tr("Subtitles").into(),
+            items: vec![
+                MenuItem::action(tr("Subtitle Tracks…"), SubtitleTracks),
+                MenuItem::action(tr("Load Subtitle File…"), LoadSubtitles),
+                MenuItem::separator(),
+                MenuItem::action(tr("Subtitles Earlier"), SubtitlesEarlier),
+                MenuItem::action(tr("Subtitles Later"), SubtitlesLater),
+            ],
+        },
+        Menu {
+            name: tr("Help").into(),
+            items: vec![MenuItem::action(
+                tr("Keyboard Shortcuts"),
+                KeyboardShortcuts,
+            )],
+        },
+    ]
+}
