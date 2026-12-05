@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flick — Local desktop video player</title>
+  <meta name="description" content="Flick is a personal local desktop video player for Windows. Quiet GPUI interface, GPU playback with libmpv, library on your disk. No account, no telemetry.">
+  <meta name="theme-color" content="#0c0b0a">
+  <link rel="icon" type="image/png" href="assets/flick.png">
+  <meta property="og:title" content="Flick — Local desktop video player">
+  <meta property="og:description" content="Personal local playback. Built in Rust with GPUI and libmpv. Try the live studio, then install the Windows app.">
+  <meta property="og:image" content="assets/flick.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- HEADER -->
+  <header class="site-header" id="header">
+    <div class="shell header-inner">
+      <a href="#top" class="brand" aria-label="Flick home">
+        <img src="assets/flick.png" alt="" width="28" height="28">
+        <span>Flick</span>
+        <span class="brand-ver">1.0</span>
+      </a>
+
+      <nav class="nav" aria-label="Primary">
+        <a href="#studio" data-nav="studio">Studio</a>
+        <a href="#features" data-nav="features">Features</a>
+        <a href="#install" data-nav="install">Install</a>
+        <a href="#shortcuts" data-nav="shortcuts">Shortcuts</a>
+        <a href="#download" data-nav="download">Download</a>
+        <a href="#faq" data-nav="faq">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="cmd-trigger" id="cmdTrigger" aria-label="Open command palette">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <span>Command</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <a class="btn btn-ghost btn-sm" href="https://github.com/PriyanshuAgarwal1407/Flick" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-primary btn-sm" href="#download">Get v1.0.0</a>
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileNav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <a href="#studio">Studio</a>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="#shortcuts">Shortcuts</a>
+    <a href="#download">Download</a>
+    <a href="#faq">FAQ</a>
+    <div class="mobile-nav-actions">
+      <button type="button" class="btn btn-ghost" id="mobileCmdBtn">Command Palette</button>
+      <a class="btn btn-primary" href="#download">Get v1.0.0</a>
+    </div>
+  </div>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="hero-noise" aria-hidden="true"></div>
+
+      <div class="shell hero-layout">
+        <div class="hero-copy">
+          <div class="hero-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>v1.0.0 · Windows x64 · MIT</span>
+          </div>
+          <div class="hero-title-row">
+            <img class="hero-mark" src="assets/flick.png" width="60" height="60" alt="Flick icon">
+            <h1>Flick</h1>
+          </div>
+          <p class="hero-lead">A personal local desktop video player. Quiet GPUI interface, hardware-accelerated libmpv playback, and a library that stays on your disk.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="#download">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 21h14"/></svg>
+              Download for Windows
+            </a>
+            <a class="btn btn-ghost btn-lg" href="#studio">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              Try live studio
+            </a>
+          </div>
+          <ul class="hero-meta" aria-label="Product facts">
+            <li>Rust 1.99 · GPUI</li>
+            <li>libmpv decode</li>
+            <li>No account · 0 telemetry</li>
+          </ul>
+        </div>
+
+        <!-- Hero Interactive Spec / Runtime Card -->
+        <aside class="hero-panel" aria-label="Flick runtime overview">
+          <div class="panel-head">
+            <div class="panel-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="panel-title">flick.exe · runtime profile</span>
+            <span class="panel-tag">LOCAL</span>
+          </div>
+
+          <div class="panel-body">
+            <div class="spec-grid">
+              <div class="spec-cell">
+                <span class="spec-k">UI Shell</span>
+                <strong class="spec-v">GPUI Native</strong>
+                <small>GPU-rendered chrome</small>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Decoder</span>
+                <strong class="spec-v">libmpv-2</strong>
+                <small>HW decode · A–B · EQ</small>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Footprint</span>
+                <strong class="spec-v">~46 MB</strong>
+                <small>Setup · x64 portable</small>
+              </div>
+              <div class="spec-cell">
+                <span class="spec-k">Network</span>
+                <strong class="spec-v">0 calls</strong>
+                <small>Streams on demand only</small>
+              </div>
+            </div>
+
+            <div class="panel-divider"></div>
+
+            <div class="panel-commands">
+              <div class="panel-cmd-label">Try interactive controls</div>
+              <button type="button" class="panel-cmd-row" data-hero-action="palette">
+                <span>Open Command Palette</span>
+                <kbd>Ctrl+K</kbd>
+              </button>
+              <button type="button" class="panel-cmd-row" data-hero-action="play-demo">
+                <span>Launch Sintel Trailer in Studio</span>
+                <kbd>Space</kbd>
+              </button>
+              <button type="button" class="panel-cmd-row" data-hero-action="stats">
+                <span>Inspect Playback Telemetry</span>
+                <kbd>I</kbd>
+              </button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LIVE STUDIO -->
+    <section class="section studio-section" id="studio">
+      <div class="shell">
+        <div class="section-head section-head-split">
+          <div>
+            <p class="eyebrow">Live studio</p>
+            <h2>Feel the control language in your browser</h2>
+            <p class="section-lead">Seek gestures, A–B loops, timeline bookmarks, 10-band EQ, color grading, and drag-and-drop local playback. HTML5 in this tab; native libmpv in the Windows app.</p>
+          </div>
+          <div class="studio-status-pill" id="studioStatusPill">
+            <span class="dot"></span>
+            <span id="studioStatusText">Ready · Flick keymap</span>
+          </div>
+        </div>
+
+        <div class="studio-frame reveal">
+          <!-- Studio Top Bar -->
+          <div class="studio-toolbar">
+            <div class="toolbar-left">
+              <label class="toolbar-label" for="clipSelect">Source</label>
+              <select id="clipSelect" class="select" aria-label="Demo clip">
+                <option value="sintel" selected>Sintel Trailer · HD</option>
+                <option value="flower">MDN Flower · demo</option>
+                <option value="bunny">Big Buck Bunny · clip</option>
+                <option value="custom">Load local file…</option>
+              </select>
+              <input type="file" id="fileInput" accept="video/*" hidden>
+              <button type="button" class="btn btn-ghost btn-sm" id="loadFileBtn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                Open file
+              </button>
+            </div>
+            <div class="toolbar-right">
+              <span class="hint-chip"><kbd>Space</kbd> play</span>
+              <span class="hint-chip"><kbd>[</kbd><kbd>]</kbd> A–B loop</span>
+              <span class="hint-chip"><kbd>B</kbd> bookmark</span>
+              <span class="hint-chip"><kbd>I</kbd> stats</span>
+              <span class="hint-chip"><kbd>Ctrl+K</kbd> palette</span>
+            </div>
+          </div>
+
+          <!-- Desktop App Shell -->
+          <div class="player" id="player">
+            <header class="titlebar">
+              <div class="titlebar-left">
+                <img src="assets/flick.png" width="16" height="16" alt="">
+                <strong>Flick</strong>
+                <span class="sep"></span>
+                <button type="button" class="tb" id="menuToggle" title="Menu" aria-label="Player menu" aria-haspopup="true" aria-expanded="false">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+                </button>
+                <button type="button" class="tb" id="homeBtn" title="Home view" aria-label="Home view">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+                </button>
+                <button type="button" class="tb tb-text" id="eqBtn" title="10-band Equalizer" aria-label="Equalizer">EQ</button>
+                <button type="button" class="tb" id="adjustBtn" title="Video adjust" aria-label="Video adjust">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+                </button>
+                <button type="button" class="tb tb-text" id="abBtn" title="A–B Loop ([ / ] / \)" aria-label="A–B Loop">A–B</button>
+                <button type="button" class="tb" id="bookmarkBtn" title="Add Bookmark (B)" aria-label="Add bookmark">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4h12v17l-6-4-6 4V4z"/></svg>
+                </button>
+                <button type="button" class="tb" id="statsBtn" title="Stats overlay (I)" aria-label="Playback stats">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+                </button>
+              </div>
+
+              <div class="titlebar-title" id="mediaTitle">Welcome to Flick</div>
+
+              <div class="titlebar-right">
+                <button type="button" class="tb" id="cmdTitleBtn" title="Command Palette (Ctrl+K)" aria-label="Command palette">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                </button>
+                <span class="sep"></span>
+                <span class="wc win-btn" aria-hidden="true">
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 6h8"/></svg>
+                </span>
+                <span class="wc win-btn" aria-hidden="true">
+                  <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="8" height="8" rx="1"/></svg>
+                </span>
+                <button type="button" class="wc win-btn" id="fsBtn" title="Fullscreen (F)" aria-label="Toggle fullscreen">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                </button>
+              </div>
+            </header>
+
+            <!-- Dropdown Menu -->
+            <div class="menu-panel hidden" id="menuPanel" role="menu">
+              <button type="button" class="menu-item" data-action="open-file"><span>Open local file…</span><kbd>Ctrl+O</kbd></button>
+              <button type="button" class="menu-item" data-action="palette"><span>Command palette…</span><kbd>Ctrl+K</kbd></button>
+              <button type="button" class="menu-item" data-action="home"><span>Back to start</span></button>
+              <div class="menu-divider"></div>
+              <div class="menu-label">Playback speed</div>
+              <div class="pill-row" id="speedPills">
+                <button type="button" data-speed="0.5">0.5×</button>
+                <button type="button" data-speed="0.75">0.75×</button>
+                <button type="button" data-speed="1" class="active">1×</button>
+                <button type="button" data-speed="1.25">1.25×</button>
+                <button type="button" data-speed="1.5">1.5×</button>
+                <button type="button" data-speed="2">2×</button>
+              </div>
+              <div class="menu-label">Aspect ratio</div>
+              <div class="pill-row" id="aspectPills">
+                <button type="button" data-aspect="16-9" class="active">16:9</button>
+                <button type="button" data-aspect="21-9">21:9</button>
+                <button type="button" data-aspect="4-3">4:3</button>
+                <button type="button" data-aspect="fill">Fill</button>
+              </div>
+              <div class="menu-divider"></div>
+              <button type="button" class="menu-item" data-action="eq"><span>10-band Equalizer</span></button>
+              <button type="button" class="menu-item" data-action="adjust"><span>Video adjust</span></button>
+              <button type="button" class="menu-item" data-action="stats"><span>Stats overlay</span><kbd>I</kbd></button>
+              <button type="button" class="menu-item" data-action="clear-bookmarks"><span>Clear bookmarks</span></button>
+              <button type="button" class="menu-item" data-action="shortcuts"><span>Shortcuts</span><kbd>?</kbd></button>
+            </div>
+
+            <!-- Stage -->
+            <div class="stage" id="stage" tabindex="0" aria-label="Video stage. Press Space to play or pause.">
+              <video id="video" class="stage-video aspect-16-9" playsinline preload="metadata" crossorigin="anonymous"></video>
+
+              <!-- Home View -->
+              <div class="home-view" id="homeView">
+                <img src="assets/flick.png" width="56" height="56" alt="">
+                <h3>Welcome to Flick</h3>
+                <p>Drop a local video, pick a demo clip, or press <kbd>Space</kbd>.</p>
+                <div class="home-actions">
+                  <button type="button" class="btn btn-primary" id="homePlayBtn">Play Sintel HD</button>
+                  <button type="button" class="btn btn-ghost" id="homeFileBtn">Open local file</button>
+                </div>
+                <div class="recent-list">
+                  <button type="button" data-clip="sintel">
+                    <span>SintelTrailer.mp4</span>
+                    <small>HD · 00:52</small>
+                  </button>
+                  <button type="button" data-clip="flower">
+                    <span>Flower.mp4</span>
+                    <small>CC0 · Demo</small>
+                  </button>
+                  <button type="button" data-clip="bunny">
+                    <span>BigBuckBunny.mp4</span>
+                    <small>Clip · 00:10</small>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Drag Overlay -->
+              <div class="drag-overlay hidden" id="dragOverlay">
+                <div>
+                  <strong>Drop video to play</strong>
+                  <span>MP4, WebM, MOV — processed locally in your browser tab</span>
+                </div>
+              </div>
+
+              <!-- Loading Spinner -->
+              <div class="stage-loading hidden" id="stageLoading" aria-hidden="true">
+                <div class="spinner"></div>
+                <span>Buffering stream…</span>
+              </div>
+
+              <!-- Seek Ripples & Center Indicator -->
+              <div class="ripple left" id="rippleLeft"><span>◀◀</span><small>−5s</small></div>
+              <div class="ripple right" id="rippleRight"><span>▶▶</span><small>+5s</small></div>
+              <div class="center-badge" id="centerBadge" aria-hidden="true">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+
+              <!-- OSD & Badges -->
+              <div class="osd" id="osd" aria-live="polite"></div>
+
+              <div class="stage-badges">
+                <span class="stage-chip" id="aspectBadge">16:9</span>
+                <span class="stage-chip chip-accent hidden" id="loopBadge">A–B</span>
+                <span class="stage-chip chip-accent hidden" id="bookmarkCountBadge">0 BM</span>
+              </div>
+
+              <!-- Stats for Nerds Overlay -->
+              <div class="stats-overlay hidden" id="statsOverlay" aria-live="off">
+                <div class="stats-head">
+                  <strong>Playback Inspector</strong>
+                  <button type="button" id="closeStatsBtn" aria-label="Close stats">×</button>
+                </div>
+                <dl class="stats-list">
+                  <div><dt>Source</dt><dd id="stSource">—</dd></div>
+                  <div><dt>Resolution</dt><dd id="stRes">—</dd></div>
+                  <div><dt>Speed / Vol</dt><dd id="stSpeed">—</dd></div>
+                  <div><dt>Buffered</dt><dd id="stBuf">—</dd></div>
+                  <div><dt>Frames</dt><dd id="stFrames">—</dd></div>
+                  <div><dt>A–B Loop</dt><dd id="stLoop">Off</dd></div>
+                  <div><dt>Bookmarks</dt><dd id="stBookmarks">0</dd></div>
+                  <div><dt>Pipeline</dt><dd id="stPipe">HTML5 · CSS Filter</dd></div>
+                </dl>
+              </div>
+
+              <!-- Context Menu -->
+              <div class="ctx-menu hidden" id="ctxMenu" role="menu">
+                <button type="button" data-ctx="play"><span>Play / Pause</span><kbd>Space</kbd></button>
+                <button type="button" data-ctx="back"><span>Rewind 10s</span><kbd>Z</kbd></button>
+                <button type="button" data-ctx="fwd"><span>Forward 10s</span><kbd>X</kbd></button>
+                <div class="menu-divider"></div>
+                <button type="button" data-ctx="loop"><span>Cycle A–B Loop</span><kbd>[ ]</kbd></button>
+                <button type="button" data-ctx="bookmark"><span>Add Bookmark</span><kbd>B</kbd></button>
+                <button type="button" data-ctx="pip"><span>Picture-in-Picture</span><kbd>P</kbd></button>
+                <div class="menu-divider"></div>
+                <button type="button" data-ctx="eq"><span>Equalizer</span></button>
+                <button type="button" data-ctx="adjust"><span>Video adjust</span></button>
+                <button type="button" data-ctx="stats"><span>Stats overlay</span><kbd>I</kbd></button>
+                <button type="button" data-ctx="fs"><span>Fullscreen</span><kbd>F</kbd></button>
+              </div>
+            </div>
+
+            <!-- Control Bar -->
+            <footer class="controls">
+              <div class="controls-group">
+                <button type="button" class="ctl" id="prevBtn" title="Previous clip" aria-label="Previous clip">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6V6zm3.5 6 8.5 6V6l-8.5 6z"/></svg>
+                </button>
+                <button type="button" class="ctl play" id="playBtn" title="Play / Pause (Space)" aria-label="Play or pause">
+                  <svg class="icon-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                  <svg class="icon-pause hidden" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6V5zm8 0h4v14h-4V5z"/></svg>
+                </button>
+                <button type="button" class="ctl" id="nextBtn" title="Next clip" aria-label="Next clip">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2V6zM6 18l8.5-6L6 6v12z"/></svg>
+                </button>
+              </div>
+
+              <!-- Seek Bar with A-B Region & Bookmarks -->
+              <div class="seek" id="seek" role="slider" aria-label="Seek timeline" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+                <div class="rail"></div>
+                <div class="buf" id="seekBuf"></div>
+                <div class="ab-range hidden" id="abRange"></div>
+                <div class="fill" id="seekFill"></div>
+                <div class="bookmark-layer" id="bookmarkLayer" aria-hidden="true"></div>
+                <div class="thumb" id="seekThumb"></div>
+                <div class="tip" id="seekTip">00:00</div>
+              </div>
+
+              <div class="time" aria-label="Playback time">
+                <span id="timeCur">00:00</span><span>/</span><span id="timeDur">00:00</span>
+              </div>
+
+              <div class="controls-group controls-right">
+                <button type="button" class="speed-pill" id="speedCycleBtn" title="Cycle speed (S / D / G)" aria-label="Playback speed">1.0×</button>
+
+                <button type="button" class="ctl" id="muteBtn" title="Mute (M)" aria-label="Mute">
+                  <svg class="icon-vol" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 9v6h4l5 4V5L9 9H5zm11.5 3a4.5 4.5 0 0 0-2.3-3.9v7.8A4.5 4.5 0 0 0 16.5 12z"/></svg>
+                  <svg class="icon-muted hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5zM22 9l-6 6m0-6 6 6"/></svg>
+                </button>
+
+                <div class="vol" id="vol" role="slider" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85" tabindex="0">
+                  <div class="rail"></div>
+                  <div class="fill" id="volFill"></div>
+                  <div class="thumb" id="volThumb"></div>
+                </div>
+
+                <button type="button" class="ctl" id="pipBtn" title="Picture-in-Picture (P)" aria-label="Picture in Picture">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><rect x="12" y="10" width="7" height="5" rx="1" fill="currentColor"/></svg>
+                </button>
+
+                <button type="button" class="ctl" id="fsCtlBtn" title="Fullscreen (F)" aria-label="Fullscreen">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+                </button>
+              </div>
+            </footer>
+
+            <!-- Equalizer Modal -->
+            <div class="modal hidden" id="eqModal" role="dialog" aria-modal="true" aria-labelledby="eqModalTitle">
+              <div class="modal-card">
+                <div class="modal-head">
+                  <div>
+                    <h3 id="eqModalTitle">10-band equalizer</h3>
+                    <small class="modal-sub">Web Audio biquad chain</small>
+                  </div>
+                  <div class="modal-head-actions">
+                    <button type="button" class="btn btn-ghost btn-xs" id="eqBypassBtn" aria-pressed="false">Bypass: Off</button>
+                    <button type="button" class="modal-close" data-close="eqModal" aria-label="Close">×</button>
+                  </div>
+                </div>
+                <div class="modal-body">
+                  <div class="pill-row" id="eqPresets">
+                    <button type="button" data-preset="Flat" class="active">Flat</button>
+                    <button type="button" data-preset="Bass">Bass</button>
+                    <button type="button" data-preset="Vocal">Vocal</button>
+                    <button type="button" data-preset="Movie">Movie</button>
+                    <button type="button" data-preset="LateNight">Late Night</button>
+                  </div>
+                  <div class="eq-grid" id="eqGrid"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Video Adjust Modal -->
+            <div class="modal hidden" id="adjustModal" role="dialog" aria-modal="true" aria-labelledby="adjustModalTitle">
+              <div class="modal-card">
+                <div class="modal-head">
+                  <div>
+                    <h3 id="adjustModalTitle">Video adjust</h3>
+                    <small class="modal-sub">Real-time picture grading</small>
+                  </div>
+                  <button type="button" class="modal-close" data-close="adjustModal" aria-label="Close">×</button>
+                </div>
+                <div class="modal-body">
+                  <div class="pill-row" id="adjPresets">
+                    <button type="button" data-adj="Default" class="active">Default</button>
+                    <button type="button" data-adj="Cinema">Cinema</button>
+                    <button type="button" data-adj="Vivid">Vivid</button>
+                    <button type="button" data-adj="Night">Night</button>
+                  </div>
+                  <label class="slider-row">Brightness <input type="range" id="adjB" min="50" max="150" value="100"><span id="adjBV">100%</span></label>
+                  <label class="slider-row">Contrast <input type="range" id="adjC" min="50" max="150" value="100"><span id="adjCV">100%</span></label>
+                  <label class="slider-row">Saturation <input type="range" id="adjS" min="0" max="200" value="100"><span id="adjSV">100%</span></label>
+                  <div class="modal-foot">
+                    <button type="button" class="btn btn-ghost btn-sm" id="adjReset">Reset all</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shortcuts Modal -->
+            <div class="modal hidden" id="shortcutsModal" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+              <div class="modal-card">
+                <div class="modal-head">
+                  <div>
+                    <h3 id="shortcutsModalTitle">Keyboard shortcuts</h3>
+                    <small class="modal-sub" id="shortcutsModalSub">Active preset: Flick</small>
+                  </div>
+                  <button type="button" class="modal-close" data-close="shortcutsModal" aria-label="Close">×</button>
+                </div>
+                <div class="modal-body shortcut-grid" id="shortcutsModalGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="studio-tips">
+            <span>Double-click left / right to seek ±5s</span>
+            <span>Double-click center for fullscreen</span>
+            <span>Right-click stage for context menu</span>
+            <span>When paused, use <kbd>,</kbd> / <kbd>.</kbd> to step frames</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+      <div class="shell">
+        <div class="section-head">
+          <p class="eyebrow">Desktop app</p>
+          <h2>What ships in Flick 1.0</h2>
+          <p class="section-lead">Native Windows architecture — GPUI shell, libmpv decode path, and a local library that never phones home.</p>
+        </div>
+
+        <div class="feature-grid reveal">
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 20h8M12 18v2"/></svg>
+              </div>
+              <span class="feature-tag">libmpv</span>
+            </div>
+            <h3>Hardware-accelerated playback</h3>
+            <p>GPU decode when available. Subtitles, chapters, A–B loops, 10-band equalizer, bookmarks, PiP, sleep timer, picture adjustments, and instant resume.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h10M4 18h14"/></svg>
+              </div>
+              <span class="feature-tag">Ctrl+K</span>
+            </div>
+            <h3>Local library & command palette</h3>
+            <p>Natural episode ordering, drag-and-drop import or play, continue watching, and a fast command palette when your folder grows.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+              </div>
+              <span class="feature-tag">Gestures</span>
+            </div>
+            <h3>Tactile seek gestures</h3>
+            <p>Double-click left or right on the picture to seek with subtle ripples; center toggles fullscreen — identical muscle memory to the studio above.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 11h.01M11 11h.01M15 11h.01M9 14h6"/></svg>
+              </div>
+              <span class="feature-tag">Presets</span>
+            </div>
+            <h3>Rebindable keymap presets</h3>
+            <p>Switch cleanly between Flick, mpv, or VLC presets. One-tap 2× boost with <kbd>G</kbd> and next bookmark jump with <kbd>Ctrl</kbd>+<kbd>J</kbd>.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+              </div>
+              <span class="feature-tag">Streams</span>
+            </div>
+            <h3>Direct network streams</h3>
+            <p>Paste RTSP, RTMP, FTP, and other libmpv URLs to play directly without polluting your local library index.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-top">
+              <div class="feature-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/></svg>
+              </div>
+              <span class="feature-tag">MIT / LGPL</span>
+            </div>
+            <h3>Private by default</h3>
+            <p>No account, no telemetry, no cloud sync. Settings and watch history remain on disk. MIT-licensed app; bundled libmpv remains LGPL.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="section section-alt" id="install">
+      <div class="shell">
+        <div class="section-head section-head-split">
+          <div>
+            <p class="eyebrow">Get started</p>
+            <h2>Install in three steps</h2>
+            <p class="section-lead">Choose the Windows installer, a zero-install portable folder, or compile directly from Rust source.</p>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Installation method" id="installTabs">
+            <button type="button" role="tab" aria-selected="true" data-tab="setup" class="active">Setup (.exe)</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="portable">Portable (.zip)</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="source">From source</button>
+          </div>
+        </div>
+
+        <div class="install-panels reveal">
+          <!-- Setup Tab -->
+          <div class="install-panel" data-panel="setup">
+            <ol class="steps">
+              <li>
+                <span class="step-num">1</span>
+                <div>
+                  <h3>Download Setup</h3>
+                  <p>Grab <code>Flick-Setup-1.0.0-x64.exe</code> from the release. Per-user install needs no admin; elevate only for Program Files.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <div>
+                  <h3>Run the wizard</h3>
+                  <p>Start Menu shortcut is created automatically with an optional Desktop icon. The brand icon is embedded directly in the PE binary.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <div>
+                  <h3>Open a file or folder</h3>
+                  <p>Drop videos into the library, resume where you left off, and press <kbd>Ctrl+K</kbd> when the list grows.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Portable Tab -->
+          <div class="install-panel hidden" data-panel="portable">
+            <ol class="steps">
+              <li>
+                <span class="step-num">1</span>
+                <div>
+                  <h3>Extract the archive</h3>
+                  <p>Unzip <code>Flick-1.0.0-win-x64.zip</code> anywhere on disk — USB drive, dev folder, or tools directory.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <div>
+                  <h3>Keep DLL adjacent</h3>
+                  <p>Ensure <code>libmpv-2.dll</code> stays next to <code>flick.exe</code> alongside <code>LICENSE.LGPL</code>.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <div>
+                  <h3>Run or remove cleanly</h3>
+                  <p>Launch <code>flick.exe</code> directly. To remove a portable install, simply delete the extracted folder.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- Source Tab -->
+          <div class="install-panel hidden" data-panel="source">
+            <div class="code-stack">
+              <div class="code-block">
+                <div class="code-head">
+                  <span>1. Clone & fetch libmpv</span>
+                  <button type="button" class="copy-btn" data-copy="git clone https://github.com/PriyanshuAgarwal1407/Flick.git && cd Flick && node scripts/fetch-libmpv.mjs">Copy</button>
+                </div>
+                <pre><code>git clone https://github.com/PriyanshuAgarwal1407/Flick.git
+cd Flick
+node scripts/fetch-libmpv.mjs</code></pre>
+              </div>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>2. Run with Rust 1.99.0</span>
+                  <button type="button" class="copy-btn" data-copy="cargo run --package flick">Copy</button>
+                </div>
+                <pre><code>cargo run --package flick</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="req-strip reveal">
+          <div>
+            <strong>Requirements</strong>
+            <p>Windows x64. <code>libmpv-2.dll</code> ships with both Setup and Portable builds.</p>
+          </div>
+          <div>
+            <strong>Toolchain</strong>
+            <p>Rust 1.99.0 · Cargo workspace · Node script for libmpv fetch.</p>
+          </div>
+          <div>
+            <strong>Uninstall</strong>
+            <p>Settings → Apps → Flick, or Start Menu → Uninstall Flick.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHORTCUTS -->
+    <section class="section" id="shortcuts">
+      <div class="shell">
+        <div class="section-head section-head-split">
+          <div>
+            <p class="eyebrow">Keyboard</p>
+            <h2>One-hand speed cluster</h2>
+            <p class="section-lead">Switch keymap presets below — both the board and the live studio update immediately. Click any key card to fire the action.</p>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Keymap preset" id="keymapTabs">
+            <button type="button" role="tab" aria-selected="true" data-keymap="flick" class="active">Flick</button>
+            <button type="button" role="tab" aria-selected="false" data-keymap="mpv">mpv</button>
+            <button type="button" role="tab" aria-selected="false" data-keymap="vlc">VLC</button>
+          </div>
+        </div>
+
+        <div class="shortcut-board reveal" id="shortcutBoard"></div>
+      </div>
+    </section>
+
+    <!-- DOWNLOAD -->
+    <section class="section section-download" id="download">
+      <div class="shell">
+        <div class="section-head">
+          <p class="eyebrow">Windows x64</p>
+          <h2>Download Flick 1.0.0</h2>
+          <p class="section-lead">Built and published from GitHub Actions on tag <code>v1.0.0</code>. Prefer Setup unless you need a portable folder.</p>
+        </div>
+
+        <div class="download-panel reveal">
+          <a class="dl-primary" id="dlSetup" href="https://github.com/PriyanshuAgarwal1407/Flick/releases/download/v1.0.0/Flick-Setup-1.0.0-x64.exe">
+            <div>
+              <span class="tag">Recommended · ~46 MB · Per-user or System</span>
+              <strong>Flick Setup 1.0.0</strong>
+              <span class="dl-file">Flick-Setup-1.0.0-x64.exe</span>
+            </div>
+            <span class="dl-arrow" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v14m0 0-5-5m5 5 5-5"/></svg>
+            </span>
+          </a>
+
+          <div class="dl-secondary">
+            <a id="dlZip" href="https://github.com/PriyanshuAgarwal1407/Flick/releases/download/v1.0.0/Flick-1.0.0-win-x64.zip">
+              <strong>Portable zip · ~63 MB</strong>
+              <span>Flick-1.0.0-win-x64.zip · run flick.exe next to libmpv-2.dll</span>
+            </a>
+            <a href="https://github.com/PriyanshuAgarwal1407/Flick/releases/tag/v1.0.0" target="_blank" rel="noopener">
+              <strong>Release notes & checksums</strong>
+              <span>Assets, SHA-256 verification, and source tag on GitHub</span>
+            </a>
+            <a href="https://github.com/PriyanshuAgarwal1407/Flick" target="_blank" rel="noopener">
+              <strong>Source repository</strong>
+              <span>github.com/PriyanshuAgarwal1407/Flick</span>
+            </a>
+          </div>
+
+          <p class="dl-note">Requires a public GitHub release. If a direct download returns 404, open the release page while signed in or ensure the repository is public.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="shell narrow">
+        <div class="section-head">
+          <p class="eyebrow">FAQ</p>
+          <h2>Straight answers</h2>
+        </div>
+        <div class="faq reveal">
+          <details open>
+            <summary><span>Is the studio the same as the desktop app?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>No. The studio is a browser demo of Flick’s control language, keymaps, A–B loops, and grading controls. The desktop app is native GPUI + libmpv with hardware decode and a real local library.</p>
+          </details>
+          <details>
+            <summary><span>Is Flick free?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Yes. Flick is MIT-licensed. Bundled libmpv stays LGPL — see <code>LICENSE.LGPL</code> next to the DLL when packaged.</p>
+          </details>
+          <details>
+            <summary><span>Does it collect data?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>No accounts, no telemetry, no analytics SDKs. Playback history, bookmarks, and settings stay strictly on your machine.</p>
+          </details>
+          <details>
+            <summary><span>macOS / Linux?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Windows x64 is the packaged release today. Source builds can link against system libmpv on other platforms; packaging for those is not included in v1.0.0.</p>
+          </details>
+          <details>
+            <summary><span>Torrents / yt-dlp / OpenSubtitles?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Not on <code>main</code>. Those features live on <code>archive/full-features</code> with a restore guide in the repo docs.</p>
+          </details>
+          <details>
+            <summary><span>How do I uninstall?</span><span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Settings → Apps → Flick, or Start Menu → Uninstall Flick. For portable installs, delete the extracted folder.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div class="footer-brand-block">
+        <div class="footer-brand">
+          <img src="assets/flick.png" alt="" width="28" height="28">
+          <span>Flick</span>
+        </div>
+        <p>Personal local desktop video player. Built in Rust with GPUI and libmpv by Priyanshu Agarwal.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="#studio">Live studio</a>
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#download">Download</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="footer-col">
+        <h4>Open source</h4>
+        <a href="https://github.com/PriyanshuAgarwal1407/Flick" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/PriyanshuAgarwal1407/Flick/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/PriyanshuAgarwal1407/Flick/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+      </div>
+    </div>
+    <div class="shell footer-bottom">
+      <p>© 2026 Priyanshu Agarwal · MIT</p>
+      <p>Bundled libmpv · LGPL</p>
+    </div>
+  </footer>
+
+  <!-- GLOBAL COMMAND PALETTE (Ctrl+K) -->
+  <div class="palette-backdrop hidden" id="paletteBackdrop" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="palette-card">
+      <div class="palette-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="text" id="paletteInput" placeholder="Type a command, clip, or setting…" autocomplete="off" spellcheck="false">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="palette-list" id="paletteList" role="listbox"></div>
+      <div class="palette-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
+        <span><kbd>Enter</kbd> run</span>
+        <span><kbd>Esc</kbd> close</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toasts" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
