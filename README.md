@@ -13,6 +13,14 @@
 </p>
 
 <p align="center">
+  <a href="https://priyanshuagarwal1407.github.io/Flick/">Website</a>
+  ·
+  <a href="https://github.com/PriyanshuAgarwal1407/Flick/releases/latest">Download</a>
+  ·
+  <a href="https://github.com/PriyanshuAgarwal1407/Flick">Source</a>
+</p>
+
+<p align="center">
   <code>main</code> is library + playback only.
   Torrents, yt-dlp, torrent search, and OpenSubtitles online search live on
   <code>archive/full-features</code>
@@ -37,9 +45,24 @@
 
 ## Download
 
-Windows installers are published on the [Releases](https://github.com/PriyanshuAgarwal1407/Flick/releases) page (`Flick-Setup-*-x64.exe`).
+| Asset | What you get |
+| --- | --- |
+| **`Flick-Setup-1.0.0-x64.exe`** | Recommended. Setup wizard, Start Menu shortcut, uninstall via Settings → Apps |
+| **`Flick-1.0.0-win-x64.zip`** | Portable folder — run `flick.exe` next to `libmpv-2.dll` |
 
-Pushing a `v*.*.*` tag runs [.github/workflows/release.yml](.github/workflows/release.yml) and uploads the Setup wizard plus a portable zip.
+Get them from [Releases](https://github.com/PriyanshuAgarwal1407/Flick/releases/latest) or the [website](https://priyanshuagarwal1407.github.io/Flick/#download).
+
+Pushing a `v*.*.*` tag runs [.github/workflows/release.yml](.github/workflows/release.yml) and uploads both assets. The product site in `site/` deploys to GitHub Pages via [.github/workflows/pages.yml](.github/workflows/pages.yml).
+
+### Windows: “Unknown Publisher” / SmartScreen
+
+The Setup and portable builds are **not code-signed** yet. Windows may show:
+
+> The publisher could not be verified. Are you sure you want to run this software?
+
+That is expected for an unsigned `exe`. If you downloaded it from this repo’s Releases (or the website links that point there), choose **Run**. SmartScreen may also ask for “More info” → “Run anyway” the first time.
+
+Removing that warning for everyone requires a paid Authenticode certificate (or Azure Trusted Signing) and signing the installer in CI. Until then, treat the official GitHub Release assets as the source of truth.
 
 ## Build from source
 
@@ -71,7 +94,7 @@ That builds `packages/brand/flick.ico` from `packages/brand/flick.png` (if neede
   - `Install.bat` / `Uninstall.bat` (script fallback)
   - `INSTALL.txt`
 
-**Install (recommended):** double-click `Flick-Setup-*-x64.exe`. No admin for per-user install; elevate the wizard for all users (Program Files).
+**Install (recommended):** double-click `Flick-Setup-*-x64.exe`. Accept the Windows “Unknown Publisher” prompt if shown (see above). No admin for per-user install; elevate the wizard for all users (Program Files).
 
 **Portable:** run `dist/flick-win-x64/flick.exe` from that folder so the DLL loads beside the exe.
 
